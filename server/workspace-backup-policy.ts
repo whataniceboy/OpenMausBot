@@ -54,8 +54,8 @@ export function excludedWorkspaceAuthPath(path: string): boolean {
   // Bot API keys saved for teammates on other servers stay on the server they were saved on, like any other credential.
   if (/^remote-teammates\.json(?:$|\.\d+\.[0-9a-f-]+\.tmp$)/.test(path)) return true;
   // Saved website logins and their key never leave the computer they were saved on, nor does the key sealing webhook secrets
-  // or the Grok Bot connector's key.
-  if (/^(?:logins\.json\.enc|member-secrets\.json\.enc|logins-key|webhook-key|grok-connector-key)(?:$|\.\d+\.[0-9a-f-]+\.tmp$)/.test(path)) return true;
+  // or the Grok Bot connector's key, nor the OpenConnector admin token.
+  if (/^(?:logins\.json\.enc|member-secrets\.json\.enc|logins-key|webhook-key|grok-connector-key|connector-key)(?:$|\.\d+\.[0-9a-f-]+\.tmp$)/.test(path)) return true;
   // A mailbox's sealed store and the key beside it: together they would restore its passwords in the clear.
   if (legacyMailboxCredentialPath(path)) return true;
   // A Cloud home's connected-apps installation: its connected accounts belong to it, so a copy would share them.
