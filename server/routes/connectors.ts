@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import type * as Composio from "../composio.ts";
 import type { AppConfig } from "../config.ts";
+import { decodeConnectedAccountId } from "../connectors/common.ts";
 import { isGithubSignInCard } from "../host/github-sign-in-cards.ts";
 import { isMcpSignInCard } from "../host/mcp-sign-in-cards.ts";
 import type { WireMessage } from "../../shared/wire.ts";
@@ -83,11 +84,13 @@ export function createConnectorRoutes(deps: ConnectorRouteDeps): RouteHandler {
       deps.connectionHealth.added("app", m[1]!, auth.kind === "session" ? auth.session.email ?? null : null);
       return json(res, 200, started);
     }
-    m = path.match(/^\/api\/connectors\/([\w-]+)\/accounts\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})$/);
+    m = path.match(/^\/api\/connectors\/([\w-]+)\/accounts\/([^/]+)$/);
     if (m && method === "DELETE") {
       const own = await deps.settingsApps.remove(auth, m[1]!);
       if (own) return json(res, own.status, own.body);
-      const removed = await composio.removeAccount(cfg, m[1]!, m[2]!);
+      const accountId = decodeConnectedAccountId(m[2]!);
+      if (accountId === undefined) return json(res, 400, { error: "invalid connected-account ID" });
+      const removed = await composio.removeAccount(cfg, m[1]!, accountId);
       deps.routineHoldsConnections("removed");
       return json(res, 200, removed);
     }
