@@ -74,6 +74,7 @@ export interface ConfigStatus {
    * Absent from older servers. */
   composio: SavedKey & { mode?: "managed" | "self-hosted" | "unavailable"; personal?: { orgName: string; held?: boolean; choose?: boolean };
     /** No personal key is used or fetched here: several people share this server. */ personalKeysOff?: boolean };
+  connectors?: { provider: string; configured?: boolean; openconnector: { url: string; configured: boolean; last4?: string } };
   /** `included`: cloud computers come with Cloud Pro, no key is saved. */
   box: SavedKey & { included?: boolean; /** A pasted API key is saved (`configured` is also true for a sign-in alone). */ keySaved?: boolean; signIn?: import("../../shared/boat-sign-in").BoatSignInStatus };
   /** `servers`: named servers for the per-bot picker; empty for client sessions, missing from an older server. */
