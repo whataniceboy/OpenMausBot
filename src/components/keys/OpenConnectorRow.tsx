@@ -4,7 +4,8 @@
 // the connector layer falls back to whichever other backend is filled in).
 import { useState } from "react";
 import { Check, CircleAlert, Eye, EyeOff } from "lucide-react";
-import { api, useStore } from "@/state/store";
+import { api } from "@/state/store";
+import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import logo from "@/assets/openconnector/logo.png";
@@ -21,10 +22,11 @@ export function openConnectorMatches(query: string): boolean {
 }
 
 export function OpenConnectorRow() {
-  const { state, dispatch } = useStore();
-  const openconnector = state.config?.connectors?.openconnector;
-  const url = openconnector?.url ?? "";
-  const tokenSaved = openconnector?.configured === true;
+  const dispatch = useStoreDispatch();
+  const { url, tokenSaved, last4 } = useStoreSelector((state) => {
+    const openconnector = state.config?.connectors?.openconnector;
+    return { url: openconnector?.url ?? "", tokenSaved: openconnector?.configured === true, last4: openconnector?.last4 };
+  }, sameFields);
   const [urlDraft, setUrlDraft] = useState("");
   const [tokenDraft, setTokenDraft] = useState("");
   const [shown, setShown] = useState(false);
@@ -96,8 +98,8 @@ export function OpenConnectorRow() {
               onChange={(event) => { setTokenDraft(event.target.value); setProblem(null); }}
               onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void onMainSave(); } }}
               disabled={busy !== null}
-              placeholder={tokenSaved && openconnector?.last4
-                ? t("keys.openconnector.tokenKept", { last4: openconnector.last4 })
+              placeholder={tokenSaved && last4
+                ? t("keys.openconnector.tokenKept", { last4 })
                 : t("keys.openconnector.tokenPlaceholder")}
               aria-label={t("keys.openconnector.tokenPlaceholder")}
               autoComplete="off"
@@ -146,7 +148,7 @@ export function OpenConnectorRow() {
         {tokenSaved && !problem && busy === null && (
           <div className="flex items-center gap-1.5 text-[12px] leading-4 text-ink-secondary">
             <Check size={13} aria-hidden="true" className="shrink-0 text-success" />
-            {openconnector?.last4 ? t("keys.row.endsIn", { label: "OpenConnector", last4: openconnector.last4 }) : t("keys.row.savedKey", { label: "OpenConnector" })}
+            {last4 ? t("keys.row.endsIn", { label: "OpenConnector", last4 }) : t("keys.row.savedKey", { label: "OpenConnector" })}
           </div>
         )}
       </div>
