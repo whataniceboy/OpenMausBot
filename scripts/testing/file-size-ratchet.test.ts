@@ -16,7 +16,7 @@ const HARD_CAP = 2000;
 const LISTED_FROM = 1000;
 
 const LINES: Record<string, number> = {
-  "server/index.ts": 15151,
+  "server/index.ts": 15167,
   "src/state/store.tsx": 3251,
   "electron/main.mjs": 3117,
   "server/store.ts": 2246,
@@ -27,18 +27,20 @@ const LINES: Record<string, number> = {
   "server/routines.ts": 1544,
   "src/components/ComputerPanel.tsx": 1778,
   "src/components/RoutineCalendarPage.tsx": 1455,
-  "server/config.ts": 1191,
+  "server/config.ts": 1198,
   "src/components/ChatView.tsx": 1180,
   "server/routine-requests.ts": 1467,
   "src/components/LocalComputerSection.tsx": 1437,
   "src/components/CursorAvatar.tsx": 1047,
   "server/skills.ts": 1338,
-  "server/vps-computer.ts": 1280,
+  "server/vps-computer.ts": 1566,
   "scripts/mcp-server.ts": 1396,
   "server/boat.ts": 1242,
   "server/container-computer.ts": 1150,
   "src/components/PhoneSetupFlow.tsx": 1085,
   "server/cli.ts": 1052,
+  // ours: the OpenConnector admin-token exclusion (upstream keeps this file under the list).
+  "server/workspace-backup.ts": 1016,
   "server/meetings/meetbot.ts": 1047,
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
 };

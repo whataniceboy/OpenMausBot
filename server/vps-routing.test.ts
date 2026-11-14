@@ -126,7 +126,11 @@ case "$*" in
   *" container inspect "*)
     alias=$(printf '%s' "$2" | sed 's|ssh://||')
     if [ -f "$FAKE_DOCKER_DIR/container.name.$alias" ]; then name=$(cat "$FAKE_DOCKER_DIR/container.name.$alias"); else name=$(cat "$FAKE_DOCKER_DIR/container.name"); fi
-    sed "s|__NAME__|$name|g" "$FAKE_DOCKER_DIR/container.json.tpl" ;;
+    # ours (deploy branch): the inventory projects the fields it reads with --format, one object per line, as a real daemon does.
+    sed "s|__NAME__|$name|g" "$FAKE_DOCKER_DIR/container.json.tpl" | case "$*" in
+      *--format*) "${process.execPath}" -e 'const fs = require("fs"); for (const c of JSON.parse(fs.readFileSync(0, "utf8"))) console.log(JSON.stringify({ Id: c.Id, Name: c.Name, Labels: c.Config.Labels, Status: c.State.Status, Running: c.State.Running }));' ;;
+      *) cat ;;
+    esac ;;
   *" image inspect "*)
     if [ -f "$FAKE_DOCKER_DIR/fail-inspect-once" ]; then
       rm "$FAKE_DOCKER_DIR/fail-inspect-once"
