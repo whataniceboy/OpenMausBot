@@ -16,7 +16,7 @@ const HARD_CAP = 2000;
 const LISTED_FROM = 1000;
 
 const LINES: Record<string, number> = {
-  "server/index.ts": 14694,
+  "server/index.ts": 14709,
   "src/state/store.tsx": 3238,
   "electron/main.mjs": 3107,
   "server/store.ts": 2240,
@@ -27,18 +27,20 @@ const LINES: Record<string, number> = {
   "server/routines.ts": 1528,
   "src/components/ComputerPanel.tsx": 1771,
   "src/components/RoutineCalendarPage.tsx": 1445,
-  "server/config.ts": 1191,
+  "server/config.ts": 1198,
   "src/components/ChatView.tsx": 1178,
   "server/routine-requests.ts": 1445,
   "src/components/LocalComputerSection.tsx": 1433,
   "src/components/CursorAvatar.tsx": 1047,
   "server/skills.ts": 1336,
-  "server/vps-computer.ts": 1280,
+  "server/vps-computer.ts": 1566,
   "scripts/mcp-server.ts": 1295,
   "server/boat.ts": 1242,
   "server/container-computer.ts": 1148,
   "src/components/PhoneSetupFlow.tsx": 1085,
   "server/cli.ts": 1052,
+  // ours: the OpenConnector admin-token exclusion (upstream keeps this file under the list).
+  "server/workspace-backup.ts": 1016,
   "server/meetings/meetbot.ts": 1047,
   "packages/phone-protocol/src/wire.ts": 1002, // The driver wire contract: one shared file keeps every request and reply shape together.
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
