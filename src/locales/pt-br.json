@@ -14168,5 +14168,11 @@
   "settings.voice.languagesMany": "cerca de 100 idiomas",
   "settings.voice.languagesEuropean": "25 idiomas europeus",
   "settings.voice.parakeetCredit": "da NVIDIA, CC BY 4.0",
-  "settings.voice.retry": "Tentar de novo"
+  "settings.voice.retry": "Tentar de novo",
+  "keys.purpose.openconnector": "Gmail, Slack, GitHub e mais pelo seu próprio projeto OpenConnector",
+  "keys.openconnector.label": "Token de administrador do OpenConnector",
+  "keys.openconnector.urlPlaceholder": "Endereço do servidor",
+  "keys.openconnector.tokenPlaceholder": "Token de administrador",
+  "keys.openconnector.tokenKept": "Configurado ····{last4}; deixe em branco para manter",
+  "keys.openconnector.clear": "Limpar"
 }
