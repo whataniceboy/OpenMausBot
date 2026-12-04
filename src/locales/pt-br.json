@@ -13998,5 +13998,11 @@
   "routines.model.control": "Modelo da rotina",
   "routines.model.permissions": "Novas conversas desta rotina usam este modelo, que precisa ser compatível com as permissões atuais do bot. Ao continuar uma conversa, o modelo dela é mantido.",
   "routines.model.follows": "Novas conversas seguem o modelo padrão do bot, inclusive alterações futuras. Ao continuar uma conversa, o modelo dela é mantido.",
-  "routines.model.cloudUnavailable": "Este modelo não está disponível na área de trabalho na nuvem selecionada. Escolha outro modelo ou execute neste computador."
+  "routines.model.cloudUnavailable": "Este modelo não está disponível na área de trabalho na nuvem selecionada. Escolha outro modelo ou execute neste computador.",
+  "keys.purpose.openconnector": "Gmail, Slack, GitHub e mais pelo seu próprio projeto OpenConnector",
+  "keys.openconnector.label": "Token de administrador do OpenConnector",
+  "keys.openconnector.urlPlaceholder": "Endereço do servidor",
+  "keys.openconnector.tokenPlaceholder": "Token de administrador",
+  "keys.openconnector.tokenKept": "Configurado ····{last4}; deixe em branco para manter",
+  "keys.openconnector.clear": "Limpar"
 }
