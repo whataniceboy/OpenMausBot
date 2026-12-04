@@ -12954,5 +12954,11 @@
   "engineSetup.grokBuild.invalidChallenge": "O Grok Build não devolveu um link de login válido. Cancele e tente de novo.",
   "cloudSignIn.grokBuild": "Grok Build",
   "cloudSignIn.grokBuildHint": "Use seu plano do Grok Build. Grok e Cursor agora são uma IA só: o Grok Build.",
-  "planUsage.noAccounts": "Nenhuma conta do Claude, do Codex ou do Grok Build está configurada."
+  "planUsage.noAccounts": "Nenhuma conta do Claude, do Codex ou do Grok Build está configurada.",
+  "keys.purpose.openconnector": "Gmail, Slack, GitHub e mais pelo seu próprio projeto OpenConnector",
+  "keys.openconnector.label": "Token de administrador do OpenConnector",
+  "keys.openconnector.urlPlaceholder": "Endereço do servidor",
+  "keys.openconnector.tokenPlaceholder": "Token de administrador",
+  "keys.openconnector.tokenKept": "Configurado ····{last4}; deixe em branco para manter",
+  "keys.openconnector.clear": "Limpar"
 }
