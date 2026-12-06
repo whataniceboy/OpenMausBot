@@ -10,6 +10,7 @@ import type { ConnectorToolGrant } from "../shared/wire.ts";
 import { managedComposioBrokerOff, type BrokerAccess } from "./composio-broker-access.ts";
 import { connectorProvider } from "./connectors/provider.ts";
 import { sharedInventory } from "./composio-inventory-cache.ts";
+export { connectionChanges, connectionStartedAt } from "./composio-inventory-cache.ts";
 export { CONNECTOR_SERVICE_SLUGS_STALE_MS } from "./connectors/composio.ts";
 import { normalizeAccountAlias } from "./connectors/common.ts";
 import { CURATED, CURATED_SLUGS } from "./connectors/catalog.ts";

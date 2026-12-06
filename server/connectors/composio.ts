@@ -22,7 +22,7 @@ import {
 import { MULTI_ACCOUNT_CONFIG, authConfigRefusal, ensureProjectSession, projectApiKey, raiseAccountCap, sessionForToolkit } from "../composio-session.ts";
 import { excludeAccounts, excludedAccounts, foreignUser, includeToolkit } from "../composio-user-choice.ts";
 import { inventoryAccountSchema, toolkitInventoryPageSchema } from "../composio-inventory-schema.ts";
-import { forgetInventory, inventoryDiffers } from "../composio-inventory-cache.ts";
+import { connectionStarted, forgetInventory, inventoryDiffers } from "../composio-inventory-cache.ts";
 import { catalogFor } from "../composio-catalog.ts";
 import { authConfigUseLine, noManagedAuthToolkit, withNoManagedAuthNote } from "../connector-auth-config-hint.ts";
 import { planAccountLink } from "../../shared/connector-account-link.ts";
@@ -783,6 +783,7 @@ async function authorizeService(cfg: AppConfig, slug: string, requestedAlias?: s
   const unavailable = managedConnectorUnavailableReason(as ? "managed" : connectionModeFor(cfg), toolkit);
   if (unavailable) throw inputError(unavailable, 409);
   const apiKey = as ? null : projectApiKey(cfg);
+  if (!as) connectionStarted();
   if (!apiKey) {
     const request: RequestInit = { method: "POST" };
     if (alias) request.body = JSON.stringify({ alias });

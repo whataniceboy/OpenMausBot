@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { DATA_DIR, type AppConfig } from "../../config.ts";
 import type { BrokerAccess } from "../../composio-broker-access.ts";
 import { canonicalToolkitSlug } from "../../composio-project.ts";
+import { connectionStarted } from "../../composio-inventory-cache.ts";
 import type {
   CatalogPagination,
   ConnectorCatalog,
@@ -342,6 +343,8 @@ export function createOpenConnectorProvider(options: OpenConnectorProviderOption
       if (!begun.authorizationUrl) {
         throw new Error(`OpenConnector returned no authorization link for ${service}`);
       }
+      // This installation's own sign-in is open from here (`as` never gets past the guard above).
+      connectionStarted();
       state.upsertConnection({
         accountId,
         service,
