@@ -20,7 +20,7 @@ import {
   responseError,
 } from "../composio-project.ts";
 import { MULTI_ACCOUNT_CONFIG, authConfigRefusal, ensureProjectSession, projectApiKey, raiseAccountCap, sessionForToolkit } from "../composio-session.ts";
-import { excludeAccounts, excludedAccounts, foreignUser, includeToolkit } from "../composio-user-choice.ts";
+import { excludeAccounts, excludedAccounts, foreignUser, includeToolkit, onlyHidesHere } from "../composio-user-choice.ts";
 import { inventoryAccountSchema, toolkitInventoryPageSchema } from "../composio-inventory-schema.ts";
 import { connectionStarted, forgetInventory, inventoryDiffers } from "../composio-inventory-cache.ts";
 import { catalogFor } from "../composio-catalog.ts";
@@ -170,7 +170,7 @@ export async function relayMcp(
   if (apiKey) {
     const session = await ensureProjectSession(cfg);
     url = session.mcp.url;
-    headers.set("x-api-key", apiKey);
+    for (const [name, value] of projectHeaders(apiKey)) headers.set(name, value);
     identity = backendFingerprint("project-mcp", url, apiKey);
   } else {
     const broker = as ?? brokerAccess();
@@ -687,7 +687,7 @@ async function removeService(cfg: AppConfig, slug: string, as?: BrokerAccess) {
   const body = toolkitPageSchema.parse(await list.json());
   const id = body.items?.find((item) => item.slug && canonicalToolkitSlug(item.slug) === toolkit)?.connected_account?.id;
   const userId = session.config?.user_id ?? cfg.composio?.userId;
-  if (foreignUser(userId)) return stopUsing(cfg, apiKey, userId!, toolkit, id ? [id] : [], true);
+  if (onlyHidesHere(apiKey, userId)) return stopUsing(cfg, apiKey, userId!, toolkit, id ? [id] : [], true);
   if (!id) return { removed: 0 };
   await deleteConnectedAccount(apiKey, id);
   connectionsChanged(cfg, as);
@@ -748,7 +748,7 @@ async function removeAccount(cfg: AppConfig, slug: string, accountId: string) {
       && canonicalToolkitSlug(account.toolkit.slug) === toolkit
   );
   if (!owned) return { removed: 0 };
-  if (foreignUser(userId)) return stopUsing(cfg, apiKey, userId, toolkit, [accountId], false);
+  if (onlyHidesHere(apiKey, userId)) return stopUsing(cfg, apiKey, userId, toolkit, [accountId], false);
   await deleteConnectedAccount(apiKey, accountId);
   connectionsChanged(cfg);
   return { removed: 1 };
@@ -856,7 +856,7 @@ async function listToolkits(cfg: AppConfig): Promise<ConnectorCatalog & { fresh?
     }
     const params = new URLSearchParams({ limit: "500", sort_by: "usage" });
     if (cursor) params.set("cursor", cursor);
-    return fetch(`${base}/toolkits?${params}`, { headers: { "x-api-key": backendKey }, signal: AbortSignal.timeout(15_000) });
+    return fetch(`${base}/toolkits?${params}`, { headers: projectHeaders(backendKey), signal: AbortSignal.timeout(15_000) });
   });
   return catalog ? { ...catalog, source: "api" as const } : { cards: CURATED, source: "curated" as const };
 }
