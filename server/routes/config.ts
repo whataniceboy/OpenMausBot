@@ -172,7 +172,6 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
       const patch = parseConfigPatchForPerson(body);
       if (deps.cloudTeam && patch.browserEngine?.egress?.proxy !== undefined && !(auth.kind === "session" && auth.session.teamRole === "owner")) {
         return json(res, 403, { error: "Only the Team Cloud owner can configure the browser proxy." });
-        return json(res, 403, { error: "Only the Team Cloud owner can configure the browser proxy." });
       }
       // The section merge replaces the nested object wholesale, so the patch starts from what is stored:
       // one card's save must not clear the other's field.

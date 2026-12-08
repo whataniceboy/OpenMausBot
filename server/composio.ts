@@ -35,10 +35,11 @@ import type {
 } from "./connectors/types.ts";
 import type { CatalogPagination, ToolkitCard } from "./composio-catalog.ts";
 export { applyManagedBrokerMessage, brokerAccess, setManagedBrokerAccess, type BrokerAccess } from "./composio-broker-access.ts";
-export { prepareProjectSession, trustedSessionMcpUrl } from "./composio-session.ts";
+export { holdPersonalKeyWhile, personalKeysHeld, personalKeyStatus, prepareProjectSession, trustedSessionMcpUrl } from "./composio-session.ts";
 export { onCatalogChange, rememberCatalogIn, toolkitCategories, type CatalogPagination, type CatalogStopReason, type ToolkitCard } from "./composio-catalog.ts";
 export { normalizeAccountAlias };
 export { CURATED_SLUGS };
+export const CURATED_APPS = CURATED.map(({ slug, label }) => ({ slug, label }));
 export type {
   ComposioMcpIntegration,
   ConnectedAccountSummary,
