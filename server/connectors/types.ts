@@ -117,6 +117,10 @@ export interface ConnectorProvider {
     beforeSend?: () => void | JsonValue | Promise<void | JsonValue>,
     signal?: AbortSignal,
     as?: BrokerAccess,
+    /** The person allowed this very call on a card (server/outbound-hold.ts). On a backend that has the apps' sandbox it
+     * is the one case in which a sandbox run may go out; on every backend it is the one case in which an answer may keep
+     * a link to a file the backend staged. */
+    approved?: boolean,
   ): Promise<ConnectorRelayResult>;
   dispose?(): void;
 }

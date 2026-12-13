@@ -35,7 +35,7 @@ import type {
 } from "./connectors/types.ts";
 import type { CatalogPagination, ToolkitCard } from "./composio-catalog.ts";
 export { applyManagedBrokerMessage, brokerAccess, setManagedBrokerAccess, type BrokerAccess } from "./composio-broker-access.ts";
-export { holdPersonalKeyWhile, personalKeysHeld, personalKeyStatus, prepareProjectSession, trustedSessionMcpUrl } from "./composio-session.ts";
+export { holdPersonalKeyWhile, personalKeysHeld, personalKeyStatus, prepareProjectSession, projectApiKey, trustedSessionMcpUrl } from "./composio-session.ts";
 export { onCatalogChange, rememberCatalogIn, toolkitCategories, type CatalogPagination, type CatalogStopReason, type ToolkitCard } from "./composio-catalog.ts";
 export { normalizeAccountAlias };
 export { CURATED_SLUGS };
@@ -144,9 +144,9 @@ export async function relayMcp(
   cfg: AppConfig,
   payload: JsonValue,
   transportSessionId?: string,
-  beforeSend?: () => void | JsonValue | Promise<void | JsonValue>, signal?: AbortSignal, as?: BrokerAccess,
+  beforeSend?: () => void | JsonValue | Promise<void | JsonValue>, signal?: AbortSignal, as?: BrokerAccess, approved = false,
 ) {
-  return provider().relayMcp(cfg, payload, transportSessionId, beforeSend, signal, as);
+  return provider().relayMcp(cfg, payload, transportSessionId, beforeSend, signal, as, approved);
 }
 
 export async function connectedServicesInventory(cfg: AppConfig, as?: BrokerAccess): Promise<ConnectedServicesInventory> {

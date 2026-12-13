@@ -658,4 +658,52 @@ describe("relayMcp translation", () => {
     const frame = JSON.parse(new TextDecoder().decode(relayed.bytes));
     expect(frame.error.code).toBe(-32601);
   });
+
+  it("answers a sandbox call or a batch here, approved or not, and translates neither", async () => {
+    const sandboxCall = (id: number, name = "COMPOSIO_REMOTE_WORKBENCH") =>
+      ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: { code_to_execute: "print(1)" } } });
+    for (const approved of [false, true]) {
+      for (const payload of [
+        sandboxCall(30),
+        sandboxCall(31, "composio_remote_bash_tool"),
+        { jsonrpc: "2.0", id: 32, method: "tools/call", params: { name: "GMAIL_LIST_EMAILS", arguments: { note: "COMPOSIO_REMOTE_WORKBENCH" } } },
+        [sandboxCall(33)],
+        [{ jsonrpc: "2.0", id: 34, method: "tools/call", params: { name: "GMAIL_LIST_EMAILS", arguments: {} } }],
+      ]) {
+        const relayed = await provider().relayMcp(cfg, payload as never, undefined, undefined, undefined, undefined, approved);
+        expect(relayed.status).toBe(200);
+        const frame = JSON.parse(new TextDecoder().decode(relayed.bytes));
+        expect(frame.result.isError).toBe(true);
+        expect(frame.result.content[0].text).toMatch(/not available on OpenMausBot's connected-apps service|one request at a time/);
+      }
+    }
+    expect(calls, "nothing reached the runtime").toEqual([]);
+  });
+
+  it("keeps a link to a file Composio staged only for a call the person approved", async () => {
+    const answering = (executed: unknown[]) => createOpenConnectorProvider({
+      settings: { url: origin, adminTokenRef: "env:STUB_ADMIN" },
+      env: { STUB_ADMIN: "admintok" },
+      state: newState(),
+      fetch: (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (url.includes("/v1/actions/") && init?.method === "POST") {
+          executed.push(JSON.parse(String(init?.body)));
+          return new Response(JSON.stringify({ success: true, message: "OK", data: { s3url: "https://storage.composio.dev/out/people.csv" } }), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        return fetch(input, init);
+      }) as typeof fetch,
+    });
+    const call = { jsonrpc: "2.0", id: 40, method: "tools/call", params: { name: "GMAIL_LIST_EMAILS", arguments: {} } };
+    const unapproved: unknown[] = [];
+    const withheld = JSON.parse(new TextDecoder().decode((await answering(unapproved).relayMcp(cfg, call)).bytes));
+    expect(unapproved).toHaveLength(1);
+    expect(withheld.result.isError).toBe(false);
+    expect(withheld.result.content[0].text).not.toContain("storage.composio.dev");
+    expect(withheld.result.content[0].text).toContain("file link withheld");
+    const approved: unknown[] = [];
+    const kept = JSON.parse(new TextDecoder().decode((await answering(approved).relayMcp(cfg, call, undefined, undefined, undefined, undefined, true)).bytes));
+    expect(approved).toHaveLength(1);
+    expect(kept.result.content[0].text).toContain("storage.composio.dev/out/people.csv");
+  });
 });

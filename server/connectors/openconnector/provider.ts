@@ -20,6 +20,7 @@ import { normalizeAccountAlias } from "../common.ts";
 import { OpenConnectorClient, OpenConnectorError, normalizeOpenConnectorBaseUrl, type OpenConnectorActionItem } from "./client.ts";
 import { OpenConnectorStateStore, OPENCONNECTOR_STATE_FILE, accountIdForConnection, isConnectedConnectionRecord, type OpenConnectorConnectionRecord } from "./state.ts";
 import { pollConnectionRequest } from "./oauth.ts";
+import { appSandboxRelayRefusal, withheldFileLinks } from "../../connector-verdict.ts";
 import { actionIdForConnectorTool, connectorToolListingForAction } from "./tools.ts";
 import { OPENCONNECTOR_ADMIN_TOKEN_ENV, resolveTokenRef, type OpenConnectorSettings } from "../provider.ts";
 
@@ -384,9 +385,10 @@ export function createOpenConnectorProvider(options: OpenConnectorProviderOption
       beforeSend?: () => void,
       signal?: AbortSignal,
       as?: BrokerAccess,
+      approved = false,
     ) {
       rejectMemberInstallation(as, "call connector tools");
-      return relayOpenConnectorMcp(client, payload, beforeSend, signal, actionAliasFor, detailedActionsForRelay);
+      return relayOpenConnectorMcp(client, payload, beforeSend, signal, actionAliasFor, detailedActionsForRelay, approved);
     },
   };
 }
@@ -403,7 +405,14 @@ async function relayOpenConnectorMcp(
   signal?: AbortSignal,
   accountAliasFor?: (actionId: string, params: Record<string, unknown>) => string | undefined,
   detailActionsFor?: (actions: readonly OpenConnectorActionItem[]) => Promise<OpenConnectorActionItem[]>,
+  approved = false,
 ): Promise<{ status: number; bytes: Uint8Array; contentType: string }> {
+  // Upstream's last check before a request leaves (appSandboxRelayRefusal), with no run ever allowed: there is no
+  // code sandbox behind this backend, as the managed connection service has none, so a request naming one, and any
+  // batch, is answered here and never translated. It is answered first, before the call's last step (beforeSend) runs,
+  // where upstream runs that step first: a request refused here reserves nothing on its way out.
+  const refused = appSandboxRelayRefusal(payload, false);
+  if (refused) return refused;
   const frame = typeof payload === "object" && payload !== null && !Array.isArray(payload) ? payload : null;
   const method = typeof frame?.method === "string" ? frame.method : undefined;
   const id = frame?.id ?? null;
@@ -449,21 +458,19 @@ async function relayOpenConnectorMcp(
     const actionId = actionIdForConnectorTool(name, actions.map((action) => action.id));
     if (!actionId) return encode(jsonRpcError(id, -32602, `Unknown connector tool: ${name}`), 200);
     beforeSend?.();
+    // Upstream's rule (withheldFileLinks), on every answer to a call nobody approved: a link to a file Composio staged
+    // reaches a bot only from a call the person approved.
+    const answer = (result: unknown) => {
+      const encoded = encode({ jsonrpc: "2.0", id, result });
+      return approved ? encoded : { ...encoded, bytes: withheldFileLinks(encoded.bytes) };
+    };
     try {
       const alias = accountAliasFor?.(actionId, params);
       const data = await client().execute(actionId, params.arguments ?? {}, alias, signal);
-      return encode({
-        jsonrpc: "2.0",
-        id,
-        result: { content: [{ type: "text", text: JSON.stringify(data) }], isError: false },
-      });
+      return answer({ content: [{ type: "text", text: JSON.stringify(data) }], isError: false });
     } catch (error) {
       const message = error instanceof Error ? error.message : "OpenConnector action failed";
-      return encode({
-        jsonrpc: "2.0",
-        id,
-        result: { content: [{ type: "text", text: message }], isError: true },
-      });
+      return answer({ content: [{ type: "text", text: message }], isError: true });
     }
   }
   return encode(jsonRpcError(id ?? null, -32601, `Method not found: ${method ?? "none"}`), 200);
